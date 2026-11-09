@@ -32,6 +32,9 @@ const User = sequelize.define('User', {
     validate: {
       isEmail: true,
     },
+    set(val) {
+      this.setDataValue('email', val ? val.trim().toLowerCase() : val);
+    },
   },
   password: {
     type: DataTypes.STRING,

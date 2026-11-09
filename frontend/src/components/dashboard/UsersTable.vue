@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold text-gray-800 text-right">مدیریت کاربران</h1>
-      <SearchBar v-model="searchQuery" placeholder="جستجو در کاربران..." />
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+      <h1 class="hidden md:block text-2xl font-bold text-gray-800 text-right">مدیریت کاربران</h1>
+      <SearchBar v-model="searchQuery" placeholder="جستجو در کاربران..." class="w-full sm:w-auto" />
     </div>
     <div class="bg-white shadow-md rounded-lg overflow-hidden">
       <table class="min-w-full bg-white text-right">

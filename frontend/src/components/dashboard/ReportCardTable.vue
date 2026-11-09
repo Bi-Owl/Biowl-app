@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold text-gray-800 text-right">
+      <h1 class="hidden md:block text-2xl font-bold text-gray-800 text-right">
         مدیریت کارنامه ها
       </h1>
       <!-- Maybe a search bar later -->

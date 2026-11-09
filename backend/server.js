@@ -99,6 +99,13 @@ sequelize.sync().then(async () => { // Make the function async
     console.error('Error verifying Questions table schema:', err.message);
   }
 
+  // Normalize existing user emails in database to lowercase
+  try {
+    await sequelize.query('UPDATE Users SET email = LOWER(TRIM(email))');
+  } catch (err) {
+    // Ignore if table not yet initialized
+  }
+
   // Create default admin if it doesn't exist
   const adminUsername = process.env.ADMIN_USERNAME || 'admin';
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin';

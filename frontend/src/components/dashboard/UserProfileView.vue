@@ -1,6 +1,6 @@
 <template>
-  <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
-    <h1 class="text-3xl font-extrabold text-gray-800 mb-6">پروفایل کاربری</h1>
+  <div>
+    <h1 class="hidden md:block text-2xl sm:text-3xl font-extrabold text-gray-800 mb-6">پروفایل کاربری</h1>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <!-- Next Exam Card -->

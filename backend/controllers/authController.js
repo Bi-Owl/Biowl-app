@@ -10,9 +10,11 @@ const login = async (req, res) => {
     return res.status(400).json({ message: 'لطفا تمام فیلدها را وارد کنید' });
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
+
   try {
     // Check for user
-    const user = await User.scope('withPassword').findOne({ where: { email } });
+    const user = await User.scope('withPassword').findOne({ where: { email: normalizedEmail } });
 
     if (user && (await bcrypt.compare(password, user.password))) {
       // Check if user is active
@@ -47,9 +49,11 @@ const register = async (req, res) => {
     return res.status(400).json({ message: 'لطفا تمام فیلدها را وارد کنید' });
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
+
   try {
     // Check if user already exists
-    const userExists = await User.findOne({ where: { email } });
+    const userExists = await User.findOne({ where: { email: normalizedEmail } });
     if (userExists) {
       return res.status(400).json({ message: 'کاربری با این ایمیل قبلا ثبت‌نام کرده است' });
     }
@@ -60,7 +64,7 @@ const register = async (req, res) => {
 
     // Create user
     const user = await User.create({
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       firstName,
       lastName,

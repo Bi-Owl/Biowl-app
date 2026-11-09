@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold text-gray-800 text-right">
+      <h1 class="text-2xl font-bold text-gray-800 text-right" :class="{ 'hidden md:block': !isSelectionMode }">
         {{ isSelectionMode ? 'یک آزمون برای مدیریت سوالات انتخاب کنید' : 'مدیریت آزمون ها' }}
       </h1>
       <button v-if="!isSelectionMode" @click="openCreateModal" class="btn-hover text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center flex items-center">
