@@ -39,7 +39,7 @@ Represents a standard user of the application.
 | `nationalId`   | `STRING`    | User's national ID                           | `NOT NULL`, `UNIQUE`  |
 | `email`        | `STRING`    | User's email address                         | `NOT NULL`, `UNIQUE`, `IS EMAIL` |
 | `password`     | `STRING`    | Hashed password of the user                  | `NOT NULL`            |
-| `isActive`     | `BOOLEAN`   | Whether the user account is active           | `NOT NULL`, `DEFAULT: false` |
+| `isActive`     | `BOOLEAN`   | Whether the user account is active           | `NOT NULL`, `DEFAULT: true` |
 | `wallet`       | `FLOAT`     | User's wallet balance                        | `NOT NULL`, `DEFAULT: 0` |
 
 **Scopes:**

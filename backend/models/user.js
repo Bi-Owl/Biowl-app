@@ -40,7 +40,7 @@ const User = sequelize.define('User', {
   isActive: {
     type: DataTypes.BOOLEAN,
     allowNull: false,
-    defaultValue: false,
+    defaultValue: true,
   },
   wallet: {
     type: DataTypes.FLOAT,

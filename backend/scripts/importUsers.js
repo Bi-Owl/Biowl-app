@@ -52,7 +52,7 @@ const importUsers = async () => {
           nationalId: nationalId,
           email: email,
           password: hashedPassword, // Hashed password
-          isActive: false, // Set users as inactive by default
+          isActive: true, // Set users as active by default
         }
       });
 
