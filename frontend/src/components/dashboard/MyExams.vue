@@ -83,16 +83,30 @@ watch(() => props.currentView, (newView) => {
   }
 }, { immediate: true });
 
-const handleExamAction = (exam) => {
+const launchExam = async (examId) => {
+  const data = await startExamAttempt(examId);
+  sessionStorage.setItem('examAttemptData', JSON.stringify(data));
+  toast.success(data.message);
+  router.push({
+    name: 'ExamAttempt',
+    params: { examId }
+  });
+};
+
+const handleExamAction = async (exam) => {
   const status = exam.attempt?.status;
 
   if (status === 'completed') {
     // Show answer sheet
     selectedAttemptForReview.value = { id: exam.attempt.id, examName: exam.name };
   } else if (status === 'in_progress') {
-    // Resume exam - just navigate to the page
-    // The page logic will handle loading from sessionStorage
-    router.push({ name: 'ExamAttempt', params: { examId: exam.id } });
+    // Always fetch fresh attempt data so resuming works even after closing the tab/browser
+    try {
+      await launchExam(exam.id);
+    } catch (error) {
+      toast.error(error.message);
+      await fetchExams();
+    }
   } else {
     // Start exam - show confirmation modal
     selectedExam.value = exam;
@@ -119,17 +133,7 @@ const confirmStartExam = async () => {
   if (!selectedExam.value) return;
   startLoading.value = true;
   try {
-    const data = await startExamAttempt(selectedExam.value.id);
-    
-    sessionStorage.setItem('examAttemptData', JSON.stringify(data));
-
-    toast.success(data.message);
-    
-    router.push({
-      name: 'ExamAttempt',
-      params: { examId: selectedExam.value.id }
-    });
-
+    await launchExam(selectedExam.value.id);
   } catch (error) {
     toast.error(error.message);
     showStartModal.value = false;

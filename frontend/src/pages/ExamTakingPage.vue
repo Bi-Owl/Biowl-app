@@ -51,15 +51,16 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import CountdownTimer from '@/components/exam/CountdownTimer.vue';
 import QuestionCard from '@/components/exam/QuestionCard.vue';
 import ExplanationCard from '@/components/exam/ExplanationCard.vue';
 import FinishConfirmModal from '@/components/exam/FinishConfirmModal.vue';
-import { updateAnswer, finishExamAttempt } from '@/api/exams';
+import { startExamAttempt, updateAnswer, finishExamAttempt } from '@/api/exams';
 
 const router = useRouter();
+const route = useRoute();
 const toast = useToast();
 
 const examData = ref(null);
@@ -113,14 +114,40 @@ const autoFinishExam = async () => {
   await handleFinishExam({ silent: true });
 };
 
-onMounted(() => {
+onMounted(async () => {
+  const routeExamId = Number(route.params.examId);
+  let data = null;
+
   const dataFromStorage = sessionStorage.getItem('examAttemptData');
-  if (!dataFromStorage) {
+  if (dataFromStorage) {
+    try {
+      const parsed = JSON.parse(dataFromStorage);
+      if (parsed?.exam?.id === routeExamId) {
+        data = parsed;
+      }
+    } catch (e) {
+      sessionStorage.removeItem('examAttemptData');
+    }
+  }
+
+  // Fallback: fetch from backend if sessionStorage was cleared or missing
+  if (!data && routeExamId) {
+    try {
+      data = await startExamAttempt(routeExamId);
+      sessionStorage.setItem('examAttemptData', JSON.stringify(data));
+    } catch (error) {
+      toast.error(error.message || 'اطلاعات آزمون یافت نشد. بازگشت به داشبورد...');
+      router.push('/dashboard');
+      return;
+    }
+  }
+
+  if (!data) {
     toast.error('اطلاعات آزمون یافت نشد. بازگشت به داشبورد...');
     router.push('/dashboard');
     return;
   }
-  const data = JSON.parse(dataFromStorage);
+
   const { attempt, exam } = data;
 
   if (!attempt || !exam || !attempt.startedAt || !exam.duration) {
