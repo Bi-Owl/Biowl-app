@@ -85,6 +85,7 @@ watch(() => props.currentView, (newView) => {
 
 const launchExam = async (examId) => {
   const data = await startExamAttempt(examId);
+  data.fetchedAt = Date.now();
   sessionStorage.setItem('examAttemptData', JSON.stringify(data));
   toast.success(data.message);
   router.push({

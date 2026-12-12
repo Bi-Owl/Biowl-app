@@ -73,6 +73,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { getServerNow } from '@/api/utils';
 
 const props = defineProps({
   exam: {
@@ -95,7 +96,7 @@ const props = defineProps({
 
 const emit = defineEmits(['purchase', 'handle-action', 'attempt-expired']);
 
-const now = ref(new Date());
+const now = ref(new Date(getServerNow()));
 let timer = null;
 let inProgressTimer = null;
 
@@ -104,7 +105,7 @@ const remainingTime = ref(0);
 // --- General Timer for 'now' ---
 onMounted(() => {
   timer = setInterval(() => {
-    now.value = new Date();
+    now.value = new Date(getServerNow());
   }, 1000);
 });
 
@@ -119,7 +120,7 @@ const setupInProgressCountdown = () => {
     const endTime = new Date(props.exam.attempt.startedAt).getTime() + props.exam.duration * 60 * 1000;
     
     const update = () => {
-      const newRemaining = endTime - new Date().getTime();
+      const newRemaining = endTime - getServerNow();
       if (newRemaining > 0) {
         remainingTime.value = newRemaining;
       } else {

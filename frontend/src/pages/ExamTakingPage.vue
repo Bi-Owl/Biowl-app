@@ -58,6 +58,7 @@ import QuestionCard from '@/components/exam/QuestionCard.vue';
 import ExplanationCard from '@/components/exam/ExplanationCard.vue';
 import FinishConfirmModal from '@/components/exam/FinishConfirmModal.vue';
 import { startExamAttempt, updateAnswer, finishExamAttempt } from '@/api/exams';
+import { getServerNow } from '@/api/utils';
 
 const router = useRouter();
 const route = useRoute();
@@ -134,6 +135,7 @@ onMounted(async () => {
   if (!data && routeExamId) {
     try {
       data = await startExamAttempt(routeExamId);
+      data.fetchedAt = Date.now();
       sessionStorage.setItem('examAttemptData', JSON.stringify(data));
     } catch (error) {
       toast.error(error.message || 'اطلاعات آزمون یافت نشد. بازگشت به داشبورد...');
@@ -158,7 +160,10 @@ onMounted(async () => {
   }
 
   const endTime = new Date(attempt.startedAt).getTime() + exam.duration * 60 * 1000;
-  const calculatedRemainingTime = endTime - new Date().getTime();
+  const calculatedRemainingTime =
+    typeof data.remainingTime === 'number' && data.fetchedAt
+      ? data.remainingTime - Math.max(0, Date.now() - data.fetchedAt)
+      : endTime - getServerNow();
 
   if (attempt.status === 'completed' || calculatedRemainingTime <= 0) {
     if (attempt.status !== 'completed') {
