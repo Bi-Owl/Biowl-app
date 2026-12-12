@@ -99,7 +99,8 @@ const openEditModal = (user) => {
           toast.success(res.message);
           const index = users.value.findIndex(u => u.id === updatedUser.id);
           if (index !== -1) {
-            users.value.splice(index, 1, updatedUser);
+            const { password, ...safeUser } = updatedUser;
+            users.value.splice(index, 1, safeUser);
           }
           close();
         }).catch(err => {

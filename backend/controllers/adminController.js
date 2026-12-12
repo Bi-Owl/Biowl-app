@@ -8,6 +8,7 @@ const UserExamAttempt = require('../models/userExamAttempt');
 const ReportCard = require('../models/reportCard');
 const Explanation = require('../models/explanation');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -69,8 +70,13 @@ exports.updateUser = async (req, res) => {
   try {
     const user = await User.findByPk(req.params.id);
     if (user) {
-      const { firstName, lastName, email, phoneNumber, nationalId, isActive, wallet } = req.body;
-      await user.update({ firstName, lastName, email, phoneNumber, nationalId, isActive, wallet });
+      const { firstName, lastName, email, phoneNumber, nationalId, isActive, wallet, password } = req.body;
+      const updateData = { firstName, lastName, email, phoneNumber, nationalId, isActive, wallet };
+      if (typeof password === 'string' && password.trim() !== '') {
+        const salt = await bcrypt.genSalt(10);
+        updateData.password = await bcrypt.hash(password, salt);
+      }
+      await user.update(updateData);
       res.json({ message: 'کاربر با موفقیت به روز شد' });
     } else {
       res.status(404).json({ message: 'کاربر یافت نشد' });
