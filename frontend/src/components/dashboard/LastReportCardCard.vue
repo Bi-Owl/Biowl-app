@@ -7,7 +7,7 @@
         <div class="flex items-end gap-4 mt-2">
           <p class="text-3xl font-extrabold">{{ lastReportCard.percentage }}%</p>
           <p v-if="lastReportCard.rankInfo" class="text-lg font-bold opacity-90 pb-0.5">
-            رتبه: {{ lastReportCard.rankInfo.rank }} <span class="text-sm font-normal opacity-70">از {{ lastReportCard.rankInfo.totalParticipants }}</span>
+            رتبه: {{ lastReportCard.rankInfo.rank }}
           </p>
         </div>
       </template>

@@ -45,7 +45,7 @@
             <p class="text-sm text-gray-600">درصد (با نمره منفی)</p>
           </div>
           <div v-if="ranking && ranking.rank" class="p-4 bg-purple-50 rounded-lg">
-            <p class="text-2xl font-bold text-purple-600">{{ ranking.rank }} <span class="text-sm font-normal text-purple-400">از {{ ranking.totalParticipants }}</span></p>
+            <p class="text-2xl font-bold text-purple-600">{{ ranking.rank }}</p>
             <p class="text-sm text-gray-600">رتبه شما</p>
           </div>
         </div>
