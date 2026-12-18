@@ -177,13 +177,8 @@ const startActionState = computed(() => {
     return { text: 'مشاهده پاسخنامه', disabled: false, class: 'bg-sky-600 hover:bg-sky-700' };
   }
 
-  if (!isTimeless.value) {
-    if (isAfterEnd.value) {
-      return { text: 'زمان آزمون تمام شده', disabled: true, class: 'bg-red-500' };
-    }
-    if (isBeforeStart.value) {
-      return { text: 'شروع آزمون', disabled: true, class: 'bg-gray-400' };
-    }
+  if (!isTimeless.value && isBeforeStart.value) {
+    return { text: 'شروع آزمون', disabled: true, class: 'bg-gray-400' };
   }
 
   if (status === 'in_progress') {

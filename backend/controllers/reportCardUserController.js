@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const Exam = require('../models/exam');
 const UserExamAttempt = require('../models/userExamAttempt');
 const ReportCard = require('../models/reportCard');
@@ -165,12 +166,20 @@ const rankCache = new Map();
  * @param {Date|string} reportCardUpdatedAt - Timestamp of report card to invalidate stale caches.
  * @returns {object} - { rank, totalParticipants }
  */
-const getRankForUser = async (examId, userId, correctAnswers, questions, reportCardUpdatedAt) => {
+const getRankForUser = async (examId, userId, correctAnswers, questions, reportCardUpdatedAt, examStartTime = null, examEndTime = null) => {
+  const attemptWhere = { ExamId: examId, status: 'completed' };
+  const startedAtFilter = {};
+  if (examStartTime) startedAtFilter[Op.gte] = new Date(examStartTime);
+  if (examEndTime) startedAtFilter[Op.lte] = new Date(examEndTime);
+  if (Reflect.ownKeys(startedAtFilter).length > 0) {
+    attemptWhere.startedAt = startedAtFilter;
+  }
+
   const completedAttemptsCount = await UserExamAttempt.count({
-    where: { ExamId: examId, status: 'completed' }
+    where: attemptWhere
   });
 
-  const cacheKey = `${examId}_${reportCardUpdatedAt ? new Date(reportCardUpdatedAt).getTime() : 0}_${completedAttemptsCount}`;
+  const cacheKey = `${examId}_${reportCardUpdatedAt ? new Date(reportCardUpdatedAt).getTime() : 0}_${examEndTime ? new Date(examEndTime).getTime() : 0}_${completedAttemptsCount}`;
   const cached = rankCache.get(examId);
 
   // Return from cache if key matches and cache is less than 5 minutes old
@@ -183,7 +192,7 @@ const getRankForUser = async (examId, userId, correctAnswers, questions, reportC
 
   // Otherwise calculate and build rank map once
   const attempts = await UserExamAttempt.findAll({
-    where: { ExamId: examId, status: 'completed' },
+    where: attemptWhere,
     attributes: ['UserId', 'answers']
   });
 
@@ -258,10 +267,19 @@ exports.getReportCardDetails = async (req, res) => {
     // 4. Calculate score
     const score = calculateScore(attempt.answers, reportCard.correctAnswers, questions);
 
-    // 5. Calculate rank if showRank is enabled
+    // 5. Calculate rank if showRank is enabled (only for attempts started within official exam window)
     let ranking = { rank: null, totalParticipants: 0 };
     if (reportCard.showRank) {
-      ranking = await getRankForUser(examId, userId, reportCard.correctAnswers, questions, reportCard.updatedAt);
+      const exam = await Exam.findByPk(examId, { attributes: ['id', 'startTime', 'endTime'] });
+      ranking = await getRankForUser(
+        examId,
+        userId,
+        reportCard.correctAnswers,
+        questions,
+        reportCard.updatedAt,
+        exam?.startTime,
+        exam?.endTime
+      );
     }
 
     // 6. Send all data back
@@ -317,7 +335,7 @@ exports.getLatestReportCardSummary = async (req, res) => {
 
     const score = calculateScore(attempt.answers, reportCard.correctAnswers, questions);
 
-    // Get rank if needed
+    // Get rank if needed (only for attempts started within official exam window)
     let rankInfo = null;
     if (reportCard.showRank) {
       const { rank, totalParticipants } = await getRankForUser(
@@ -325,9 +343,11 @@ exports.getLatestReportCardSummary = async (req, res) => {
         userId,
         reportCard.correctAnswers,
         questions,
-        reportCard.updatedAt
+        reportCard.updatedAt,
+        latestExamWithReportCard.startTime,
+        latestExamWithReportCard.endTime
       );
-      rankInfo = { rank, totalParticipants };
+      rankInfo = rank ? { rank, totalParticipants } : null;
     }
 
     res.json({

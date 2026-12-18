@@ -25,10 +25,10 @@ const startAttempt = async (req, res) => {
       return res.status(404).json({ message: 'آزمون یافت نشد.' });
     }
 
-    // 3. Check if exam is within the available time window
+    // 3. Ensure exam has started (exams remain takeable after endTime, but late attempts are excluded from ranking)
     const now = new Date();
-    if (now < new Date(exam.startTime) || now > new Date(exam.endTime)) {
-      return res.status(403).json({ message: 'این آزمون در حال حاضر فعال نیست.' });
+    if (exam.startTime && now < new Date(exam.startTime)) {
+      return res.status(403).json({ message: 'این آزمون هنوز شروع نشده است.' });
     }
 
     // 4. Find or create an attempt

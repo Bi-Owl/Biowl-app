@@ -6,7 +6,7 @@
         <p class="text-lg font-semibold">{{ lastReportCard.examName }}</p>
         <div class="flex items-end gap-4 mt-2">
           <p class="text-3xl font-extrabold">{{ lastReportCard.percentage }}%</p>
-          <p v-if="lastReportCard.rankInfo" class="text-lg font-bold opacity-90 pb-0.5">
+          <p v-if="lastReportCard.rankInfo && lastReportCard.rankInfo.rank" class="text-lg font-bold opacity-90 pb-0.5">
             رتبه: {{ lastReportCard.rankInfo.rank }}
           </p>
         </div>
