@@ -46,11 +46,14 @@ exports.uploadQuestionImage = multer({
     }
 }).single('image');
 
-// Middleware for uploading a single PDF answer key from a field named 'answerKeyPdf'
+// Middleware for uploading report card PDFs ('answerKeyPdf' and 'examPdf')
 exports.uploadAnswerKeyPdf = multer({
     storage: storage,
     limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
     fileFilter: function(req, file, cb) {
         checkPdfType(file, cb);
     }
-}).single('answerKeyPdf');
+}).fields([
+    { name: 'answerKeyPdf', maxCount: 1 },
+    { name: 'examPdf', maxCount: 1 }
+]);

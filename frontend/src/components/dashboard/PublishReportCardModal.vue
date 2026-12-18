@@ -26,8 +26,19 @@
               id="answerKeyPdf"
               label="فایل پاسخنامه تشریحی (اختیاری)"
               accept=".pdf"
-              hint="PDF (حداکثر 10MB)"
+              hint="PDF (حداکثر 15MB)"
               @change="handleFileUpload"
+            />
+          </div>
+
+          <div>
+            <BaseFileUpload
+              v-model="reportCardData.examPdf"
+              id="examPdf"
+              label="فایل PDF سوالات آزمون (اختیاری)"
+              accept=".pdf"
+              hint="PDF (حداکثر 15MB)"
+              @change="handleExamPdfUpload"
             />
           </div>
 
@@ -98,10 +109,15 @@ const reportCardData = ref({
   showRank: false,
   isHidden: true,
   answerKeyPdf: null,
+  examPdf: null,
 });
 
 const handleFileUpload = (event) => {
   reportCardData.value.answerKeyPdf = event.target.files[0];
+};
+
+const handleExamPdfUpload = (event) => {
+  reportCardData.value.examPdf = event.target.files[0];
 };
 
 const confirm = () => {
@@ -112,6 +128,9 @@ const confirm = () => {
   
   if (reportCardData.value.answerKeyPdf) {
     formData.append('answerKeyPdf', reportCardData.value.answerKeyPdf);
+  }
+  if (reportCardData.value.examPdf) {
+    formData.append('examPdf', reportCardData.value.examPdf);
   }
   
   emit('confirm', formData);

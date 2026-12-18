@@ -83,7 +83,7 @@ app.use((req, res) => {
 sequelize.sync().then(async () => { // Make the function async
   console.log('Database synced');
 
-  // Ensure isExcludedFromScoring column exists on Questions table
+  // Ensure isExcludedFromScoring column exists on Questions table and examPdfUrl on ReportCards table
   try {
     const queryInterface = sequelize.getQueryInterface();
     const tableDesc = await queryInterface.describeTable('Questions').catch(() => null);
@@ -95,8 +95,16 @@ sequelize.sync().then(async () => { // Make the function async
       });
       console.log('Added isExcludedFromScoring column to Questions table');
     }
+    const reportCardDesc = await queryInterface.describeTable('ReportCards').catch(() => null);
+    if (reportCardDesc && !reportCardDesc.examPdfUrl) {
+      await queryInterface.addColumn('ReportCards', 'examPdfUrl', {
+        type: DataTypes.STRING,
+        allowNull: true
+      });
+      console.log('Added examPdfUrl column to ReportCards table');
+    }
   } catch (err) {
-    console.error('Error verifying Questions table schema:', err.message);
+    console.error('Error verifying table schema:', err.message);
   }
 
   // Normalize existing user emails in database to lowercase

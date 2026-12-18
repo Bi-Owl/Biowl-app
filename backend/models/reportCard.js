@@ -15,6 +15,10 @@ const ReportCard = sequelize.define('ReportCard', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  examPdfUrl: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   showRank: {
     type: DataTypes.BOOLEAN,
     allowNull: false,

@@ -203,8 +203,9 @@ exports.deleteExam = async (req, res) => {
       }
       await Explanation.destroy({ where: { ExamId: examId }, transaction: t });
       const reportCard = await ReportCard.findOne({ where: { ExamId: examId }, transaction: t });
-      if (reportCard && reportCard.answerKeyPdfUrl) {
-        deleteUploadedFile(reportCard.answerKeyPdfUrl);
+      if (reportCard) {
+        if (reportCard.answerKeyPdfUrl) deleteUploadedFile(reportCard.answerKeyPdfUrl);
+        if (reportCard.examPdfUrl) deleteUploadedFile(reportCard.examPdfUrl);
       }
       await ReportCard.destroy({ where: { ExamId: examId }, transaction: t });
       await UserExam.destroy({ where: { ExamId: examId }, transaction: t });
@@ -743,8 +744,13 @@ exports.publishReportCard = async (req, res) => {
       reportCard.showRank = showRank === 'true' || showRank === true;
       reportCard.correctAnswers = correctAnswers;
     }
-    if (req.file) {
+    if (req.files?.answerKeyPdf?.[0]) {
+      reportCard.answerKeyPdfUrl = `/uploads/${req.files.answerKeyPdf[0].filename}`;
+    } else if (req.file) {
       reportCard.answerKeyPdfUrl = `/uploads/${req.file.filename}`;
+    }
+    if (req.files?.examPdf?.[0]) {
+      reportCard.examPdfUrl = `/uploads/${req.files.examPdf[0].filename}`;
     }
     await reportCard.save({ transaction: t });
     const [updateCount] = await UserExamAttempt.update(
@@ -775,7 +781,7 @@ exports.getExamsWithReportCardStatus = async (req, res) => {
       attributes: ['id', 'name'],
       include: [{
         model: ReportCard,
-        attributes: ['id', 'isHidden', 'showRank', 'createdAt', 'updatedAt', 'description', 'answerKeyPdfUrl'],
+        attributes: ['id', 'isHidden', 'showRank', 'createdAt', 'updatedAt', 'description', 'answerKeyPdfUrl', 'examPdfUrl'],
         required: false,
       }],
       order: [['createdAt', 'DESC']],
@@ -798,9 +804,16 @@ exports.updateReportCard = async (req, res) => {
     reportCard.description = description;
     reportCard.isHidden = isHidden === 'true' || isHidden === true;
     reportCard.showRank = showRank === 'true' || showRank === true;
-    if (req.file) {
+    if (req.files?.answerKeyPdf?.[0]) {
+      deleteUploadedFile(reportCard.answerKeyPdfUrl);
+      reportCard.answerKeyPdfUrl = `/uploads/${req.files.answerKeyPdf[0].filename}`;
+    } else if (req.file) {
       deleteUploadedFile(reportCard.answerKeyPdfUrl);
       reportCard.answerKeyPdfUrl = `/uploads/${req.file.filename}`;
+    }
+    if (req.files?.examPdf?.[0]) {
+      deleteUploadedFile(reportCard.examPdfUrl);
+      reportCard.examPdfUrl = `/uploads/${req.files.examPdf[0].filename}`;
     }
     await reportCard.save();
     res.json({ message: 'کارنامه با موفقیت به‌روزرسانی شد.', reportCard });

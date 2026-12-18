@@ -25,11 +25,22 @@
               id="answerKeyPdf"
               label="فایل پاسخنامه تشریحی (اختیاری)"
               accept=".pdf"
-              hint="PDF (حداکثر 10MB)"
+              hint="PDF (حداکثر 15MB)"
               @change="handleFileUpload"
             />
             <p v-if="currentPdfFileName && !reportCardData.answerKeyPdf" class="mt-1 text-sm text-gray-500">فایل فعلی: <a :href="`/uploads/${currentPdfFileName}`" target="_blank" class="font-semibold text-emerald-700 hover:underline">{{ currentPdfFileName }}</a>. برای جایگزینی، یک فایل جدید انتخاب کنید.</p>
             <p v-else-if="!currentPdfFileName" class="mt-1 text-sm text-gray-500">یک فایل جدید برای جایگزینی انتخاب کنید. در غیر اینصورت، فایل فعلی باقی می‌ماند.</p>
+          </div>
+          <div>
+            <BaseFileUpload
+              v-model="reportCardData.examPdf"
+              id="examPdf"
+              label="فایل PDF سوالات آزمون (اختیاری)"
+              accept=".pdf"
+              hint="PDF (حداکثر 15MB)"
+              @change="handleExamPdfUpload"
+            />
+            <p v-if="currentExamPdfFileName && !reportCardData.examPdf" class="mt-1 text-sm text-gray-500">فایل فعلی: <a :href="`/uploads/${currentExamPdfFileName}`" target="_blank" class="font-semibold text-emerald-700 hover:underline">{{ currentExamPdfFileName }}</a>. برای جایگزینی، یک فایل جدید انتخاب کنید.</p>
           </div>
           <div class="grid grid-cols-2 gap-6">
             <div>
@@ -105,8 +116,10 @@ const reportCardData = ref({
   isHidden: true,
   showRank: false,
   answerKeyPdf: null,
+  examPdf: null,
 });
 const currentPdfFileName = ref(null); // To display the existing PDF filename
+const currentExamPdfFileName = ref(null);
 
 watch(() => props.initialData, (newVal) => {
   if (newVal) {
@@ -120,7 +133,13 @@ watch(() => props.initialData, (newVal) => {
     } else {
       currentPdfFileName.value = null;
     }
+    if (newVal.examPdfUrl) {
+      currentExamPdfFileName.value = newVal.examPdfUrl.split('/').pop();
+    } else {
+      currentExamPdfFileName.value = null;
+    }
     reportCardData.value.answerKeyPdf = null; // Clear file input value
+    reportCardData.value.examPdf = null;
   }
 }, { immediate: true });
 
@@ -135,6 +154,17 @@ const handleFileUpload = (event) => {
   }
 };
 
+const handleExamPdfUpload = (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    reportCardData.value.examPdf = file;
+    currentExamPdfFileName.value = file.name;
+  } else {
+    reportCardData.value.examPdf = null;
+    currentExamPdfFileName.value = props.initialData.examPdfUrl ? props.initialData.examPdfUrl.split('/').pop() : null;
+  }
+};
+
 const getFormData = (forRepublish = false) => {
   const formData = new FormData();
   formData.append('description', reportCardData.value.description);
@@ -143,6 +173,9 @@ const getFormData = (forRepublish = false) => {
 
   if (reportCardData.value.answerKeyPdf) {
     formData.append('answerKeyPdf', reportCardData.value.answerKeyPdf);
+  }
+  if (reportCardData.value.examPdf) {
+    formData.append('examPdf', reportCardData.value.examPdf);
   }
   return formData;
 }
