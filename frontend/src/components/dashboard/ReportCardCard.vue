@@ -25,7 +25,7 @@
         :href="`${STATIC_BASE_URL}${reportCard.ReportCard.examPdfUrl}`"
         target="_blank"
         class="w-full bg-emerald-100 text-emerald-800 py-2 rounded-md hover:bg-emerald-200 transition-colors text-center">
-        دانلود PDF سوالات آزمون
+        دانلود سوالات آزمون
       </a>
       <a 
         v-if="reportCard.ReportCard.answerKeyPdfUrl"
